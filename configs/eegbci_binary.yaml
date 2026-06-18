@@ -1,0 +1,33 @@
+# Headline configuration for the eegbci binary motor imagery benchmark.
+# Every number the README reports is produced with these settings unless a flag
+# overrides them; the reproduction script prints the resolved config it ran.
+
+seed: 1
+runs: [4, 8, 12]            # imagined left/right fist only
+
+preprocess:
+  sfreq: 128.0             # resample target, aligns with the original EEGNet setup
+  montage: standard_1020
+  reference: average
+  l_freq: 4.0              # shared band-pass, applied before both models
+  h_freq: 40.0
+
+epoch:
+  tmin: 0.0               # seconds relative to cue onset
+  tmax: 4.0
+
+model:
+  f1: 8
+  depth: 2
+  kernel_length: 64        # ~half of sfreq
+  dropout: 0.25
+
+train:
+  epochs: 100
+  batch_size: 64
+  lr: 0.001
+  weight_decay: 0.0
+  device: cpu
+
+baseline:
+  csp_components: 6
