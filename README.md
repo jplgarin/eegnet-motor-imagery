@@ -92,12 +92,15 @@ Reported per benchmark:
 
 ## Results
 
-### Headline (full LOSO, 106 subjects)
+### Headline (full LOSO, 106 subjects): still pending
 
-The headline is the mean LOSO accuracy of EEGNet across all 106 included
+The eventual headline is the mean LOSO accuracy of EEGNet across all 106 included
 subjects, with the CSP + LDA baseline under the identical folds. That run trains
-EEGNet 106 times and is an overnight CPU job (see Runtime), so it is run
-separately from CI and from this build. Produce it with:
+EEGNet 106 times and is a roughly 60-hour CPU job (see Runtime), so it is run
+separately from CI and from this build. As of this writing it has not finished,
+so the headline table below is still pending. The 20-subject subset results in
+the next section are the current real numbers, and they are not a substitute for
+the full-cohort headline.
 
 ```bash
 python scripts/reproduce.py --config configs/eegbci_binary.yaml
@@ -107,12 +110,49 @@ The script prints the resolved config and the table below. Fill it from that run
 
 | Model | Mean LOSO accuracy | 95% CI | Between-subject std |
 |-------|--------------------|--------|---------------------|
-| EEGNet (this repo) | _run to fill_ | _run to fill_ | _run to fill_ |
-| CSP + LDA (baseline) | _run to fill_ | _run to fill_ | _run to fill_ |
+| EEGNet (this repo) | _pending full run_ | _pending full run_ | _pending full run_ |
+| CSP + LDA (baseline) | _pending full run_ | _pending full run_ | _pending full run_ |
 
 Based on the comparable published figures below, EEGNet is expected to land in
 roughly the 0.65-0.70 cross-subject range, with CSP + LDA typically a little
 lower. The repository reports whatever the run actually produces, not a target.
+
+### LOSO on a 20-subject subset (subjects 1-20)
+
+These are real LOSO results on subjects 1-20 (the excluded bad subjects are not
+in this range), at 100 epochs, 4-40 Hz band, 0-4 s window, 128 Hz. This is a
+20-subject subset, not the full 106-subject cohort, and it is reported here as
+the current evidence while the full-cohort headline above is still running.
+
+| Model | Mean LOSO accuracy | 95% CI (bootstrap) | Between-subject std |
+|-------|--------------------|--------------------|---------------------|
+| EEGNet (this repo) | 0.693 | [0.637, 0.750] | 0.133 |
+| CSP + LDA (baseline) | 0.540 | [0.522, 0.559] | 0.043 |
+
+Confusion matrices pooled over all held-out trials (rows true left/right, columns
+predicted left/right):
+
+```
+EEGNet              CSP + LDA
+        pred L  pred R          pred L  pred R
+true L    324     131    true L    266     189
+true R    145     300    true R    225     220
+```
+
+Observations, kept honest:
+
+- EEGNet at 0.693 sits inside the expected 0.65-0.70 cross-subject range and near
+  the comparable 68.4% from Sensors 23(18):7908 (2023). That paper's number comes
+  from a weaker pooled split rather than strict LOSO (see the comparison section),
+  so it is a reference point, not a head-to-head result.
+- EEGNet beats the CSP + LDA baseline by about 15 points. CSP + LDA collapses
+  toward majority-class prediction on several subjects under cross-subject
+  transfer (visible in the per-subject confusion matrices), which is why its
+  pooled accuracy sits near chance. This is a real limitation of the baseline
+  worth stating, not hiding.
+- Between-subject variance is high (std 0.133, per-subject accuracy ranging from
+  0.47 to 0.91). That spread is an honest reflection of how hard cross-subject
+  motor imagery is, not a measurement artifact.
 
 ### Smoke sanity check (4 subjects, not the headline)
 
